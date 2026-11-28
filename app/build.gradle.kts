@@ -26,6 +26,8 @@ android {
             storePassword = "silos2026"
             keyAlias = "monitorsilos"
             keyPassword = "silos2026"
+            enableV1Signing = true
+            enableV2Signing = true
         }
     }
 
