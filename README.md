@@ -10,12 +10,11 @@ Aplicación móvil Android (Kotlin + Jetpack Compose) para monitorear y gestiona
 ## 2. Integrantes
 | Integrante | Rol en el equipo |
 |---|---|
-| [Nombre Completo Estudiante 1] | [Ej: App móvil / UI] |
-| [Nombre Completo Estudiante 2] | [Ej: Microservicios / pruebas] |
+| [Kevin Andres Rojas Perez] | [Ej: App móvil / UI] |
+| [Javies Alexis Santander Escobar] | [Ej: Microservicios / pruebas] |
 
-- **Repositorio app:** [URL GitHub de la app]
+- **Repositorio app:** [https://github.com/jvvieeer666/Monitor_Silos]
 - **Repositorio microservicios:** [URL GitHub del backend]
-- **Tablero Trello:** [URL del tablero]
 
 ---
 
@@ -41,7 +40,7 @@ Aplicación móvil Android (Kotlin + Jetpack Compose) para monitorear y gestiona
 
 ## 4. Endpoints utilizados
 
-### 4.1 Microservicio `silos-service` — `http://localhost:8081`
+### 4.1 Microservicio `silos-service` — `http://localhost:9098`
 | Método | Endpoint | Descripción |
 |---|---|---|
 | GET | `/api/granjas` | Lista granjas con sus silos |
@@ -56,7 +55,7 @@ Aplicación móvil Android (Kotlin + Jetpack Compose) para monitorear y gestiona
 | PATCH | `/api/silos/{id}/nivel?delta=` | Suma/resta kilos al nivel (lo usa `movimientos-service`) |
 | DELETE | `/api/silos/{id}` | Elimina un silo |
 
-### 4.2 Microservicio `movimientos-service` — `http://localhost:8082`
+### 4.2 Microservicio `movimientos-service` — `http://localhost:9097`
 | Método | Endpoint | Descripción |
 |---|---|---|
 | GET | `/api/movimientos` (`?siloId=`) | Lista movimientos |
