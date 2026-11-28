@@ -87,19 +87,19 @@ Documentación: https://open-meteo.com/en/docs (gratuita, sin API key).
 ```bash
 # Terminal 1
 cd Monitor_Silos_Backend/silos-service
-mvn spring-boot:run          # http://localhost:8081
+mvn spring-boot:run          # http://localhost:9098
 
 # Terminal 2
 cd Monitor_Silos_Backend/movimientos-service
-mvn spring-boot:run          # http://localhost:8082
+mvn spring-boot:run          # http://localhost:9097
 ```
 Al iniciar cargan datos de ejemplo automáticamente (base de datos H2 en archivo, carpeta `data/`).
-Consola de BD: `http://localhost:8081/h2-console` y `http://localhost:8082/h2-console`
+Consola de BD: `http://localhost:9098/h2-console` y `http://localhost:9097/h2-console`
 (JDBC URL: `jdbc:h2:file:./data/silosdb` y `jdbc:h2:file:./data/movimientosdb`, usuario `sa`, sin contraseña).
 
 ### B) Ejecutar la app
 1. Abrir `Monitor_Silos` en Android Studio y esperar el *Gradle Sync*.
-2. En `data/remote/ApiConfig.kt` las URLs usan `10.0.2.2` (funciona en el **emulador**). En un **celular físico** reemplazar por la IP del PC (ej: `192.168.1.50`).
+2. En `data/remote/ApiConfig.kt` las URLs usan `10.195.8.124` (funciona en el **emulador**). En un **celular físico** reemplazar por la IP del PC (ej: `192.168.1.50`).
 3. Presionar **Run ▶**.
 
 ### C) Ejecutar pruebas unitarias
