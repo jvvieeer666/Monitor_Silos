@@ -1,4 +1,4 @@
-package com.duoc.monitorsilos.ViewModel
+package com.duoc.monitorsilos.viewmodel
 
 import android.content.Context
 import androidx.compose.runtime.getValue

@@ -4,7 +4,10 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ExitToApp
 import androidx.compose.material.icons.filled.Warning
@@ -12,10 +15,11 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.duoc.monitorsilos.components.CapturaFotoComponent
 import com.duoc.monitorsilos.components.EstadoConexionBadge
 import com.duoc.monitorsilos.model.TipoMovimiento
 import com.duoc.monitorsilos.viewmodel.OperarioViewModel
@@ -28,13 +32,13 @@ fun PantallaOperario(
     onVerAlertas: () -> Unit = {},
     onCerrarSesion: () -> Unit = {}
 ) {
-    val context = LocalContext.current
+    val scrollState = rememberScrollState()
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
         topBar = {
             TopAppBar(
-                title = { Text("👷 Operario - Registrar") },
+                title = { Text("👷 Panel Operario", fontWeight = FontWeight.Bold) },
                 actions = {
                     EstadoConexionBadge()
                     Spacer(modifier = Modifier.width(4.dp))
@@ -49,28 +53,35 @@ fun PantallaOperario(
             modifier = Modifier
                 .padding(innerPadding)
                 .padding(16.dp)
-                .fillMaxSize(),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
+                .fillMaxSize()
+                .verticalScroll(scrollState),
+            verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                OutlinedButton(
+                Button(
                     onClick = onVerGranjas,
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier.weight(1f),
+                    shape = RoundedCornerShape(12.dp)
                 ) {
-                    Text("🏠 Ver Granjas")
+                    Text("🏡 Ver Granjas")
                 }
                 OutlinedButton(
                     onClick = onVerAlertas,
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier.weight(1f),
+                    shape = RoundedCornerShape(12.dp)
                 ) {
                     Text("🚨 Ver Alertas")
                 }
             }
 
-            Text("Registrar Carga / Consumo de Alimento", style = MaterialTheme.typography.titleMedium)
+            Text(
+                text = "Registrar Movimiento de Alimento",
+                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                color = MaterialTheme.colorScheme.primary
+            )
 
             // ID del Silo
             OutlinedTextField(
@@ -85,7 +96,8 @@ fun PantallaOperario(
                 },
                 supportingText = { viewModel.errorSiloId?.let { Text(it, color = MaterialTheme.colorScheme.error) } },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(12.dp)
             )
 
             // Cantidad Kg
@@ -101,17 +113,19 @@ fun PantallaOperario(
                 },
                 supportingText = { viewModel.errorCantidad?.let { Text(it, color = MaterialTheme.colorScheme.error) } },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(12.dp)
             )
 
             // Nombre Operario
             OutlinedTextField(
                 value = viewModel.operarioNombreInput,
                 onValueChange = { viewModel.operarioNombreInput = it },
-                label = { Text("Nombre Operario") },
+                label = { Text("Nombre del Operario") },
                 isError = viewModel.errorOperario != null,
                 supportingText = { viewModel.errorOperario?.let { Text(it, color = MaterialTheme.colorScheme.error) } },
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(12.dp)
             )
 
             // Tipo de Movimiento (Selector)
@@ -119,24 +133,47 @@ fun PantallaOperario(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text("Tipo:")
+                Text("Tipo:", fontWeight = FontWeight.SemiBold)
                 FilterChip(
                     selected = viewModel.tipoMovimientoSeleccionado == TipoMovimiento.CARGA,
                     onClick = { viewModel.tipoMovimientoSeleccionado = TipoMovimiento.CARGA },
-                    label = { Text("Carga") }
+                    label = { Text("🟢 Carga") }
                 )
                 FilterChip(
                     selected = viewModel.tipoMovimientoSeleccionado == TipoMovimiento.CONSUMO,
                     onClick = { viewModel.tipoMovimientoSeleccionado = TipoMovimiento.CONSUMO },
-                    label = { Text("Consumo") }
+                    label = { Text("🔴 Consumo") }
                 )
             }
 
+            // Componente de Cámara (Evidencia Fotográfica)
+            CapturaFotoComponent(
+                fotoUri = viewModel.fotoUriCaptured,
+                onFotoCapturada = { viewModel.fotoUriCaptured = it }
+            )
+
+            Spacer(modifier = Modifier.height(4.dp))
+
             Button(
-                onClick = { viewModel.validarYRegistrar(context) },
-                modifier = Modifier.fillMaxWidth()
+                onClick = { viewModel.validarYRegistrar() },
+                enabled = !viewModel.cargando,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(50.dp),
+                shape = RoundedCornerShape(12.dp)
             ) {
-                Text("Guardar Movimiento")
+                Text(
+                    if (viewModel.cargando) "Guardando..." else "💾 Guardar Movimiento",
+                    fontWeight = FontWeight.Bold
+                )
+            }
+
+            viewModel.mensajeError?.let { error ->
+                Text(
+                    text = "⚠️ $error",
+                    color = MaterialTheme.colorScheme.error,
+                    style = MaterialTheme.typography.bodyMedium
+                )
             }
 
             AnimatedVisibility(
@@ -147,13 +184,15 @@ fun PantallaOperario(
                 viewModel.mensajeExito?.let { mensaje ->
                     Card(
                         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
+                        shape = RoundedCornerShape(12.dp),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Text(
                             text = mensaje,
                             color = MaterialTheme.colorScheme.onPrimaryContainer,
                             style = MaterialTheme.typography.bodyMedium,
-                            modifier = Modifier.padding(12.dp)
+                            fontWeight = FontWeight.Bold,
+                            modifier = Modifier.padding(14.dp)
                         )
                     }
                 }

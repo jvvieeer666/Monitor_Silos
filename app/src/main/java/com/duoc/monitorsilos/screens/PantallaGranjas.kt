@@ -1,5 +1,6 @@
 package com.duoc.monitorsilos.screens
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -15,24 +16,31 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.duoc.monitorsilos.components.ContenidoConEstado
 import com.duoc.monitorsilos.components.EstadoConexionBadge
 import com.duoc.monitorsilos.components.TarjetaGranja
-import com.duoc.monitorsilos.data.DatosSimulados
+import com.duoc.monitorsilos.viewmodel.GranjasViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PantallaGranjas(
-    onVolver: () -> Unit = {}
+    onVolver: () -> Unit = {},
+    viewModel: GranjasViewModel = viewModel()
 ) {
-    val granjas = DatosSimulados.obtenerGranjas()
+    val estado by viewModel.granjas.collectAsState()
+    val clima by viewModel.clima.collectAsState()
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
         topBar = {
             TopAppBar(
-                title = { Text("🏠 Granjas y Silos Monitoreados") },
+                title = { Text("🏡 Granjas & Silos", fontWeight = FontWeight.Bold) },
                 navigationIcon = {
                     IconButton(onClick = onVolver) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Volver")
@@ -45,14 +53,20 @@ fun PantallaGranjas(
             )
         }
     ) { innerPadding ->
-        LazyColumn(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-                .padding(16.dp)
-        ) {
-            items(granjas) { granja ->
-                TarjetaGranja(granja)
+        ContenidoConEstado(
+            estado = estado,
+            onReintentar = { viewModel.cargar() },
+            modifier = Modifier.padding(innerPadding)
+        ) { granjas ->
+            LazyColumn(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                items(granjas) { granja ->
+                    TarjetaGranja(granja, clima[granja.id])
+                }
             }
         }
     }

@@ -1,15 +1,18 @@
 package com.duoc.monitorsilos.model
 
-class Movimiento (
+data class Movimiento(
     val id: Int,
     val siloId: Int,
     val tipo: TipoMovimiento,
     val cantidadKg: Double,
     val fecha: String,
-    val operario : String
+    val operario: String,
+    val fotoUri: String? = null
 )
-enum class TipoMovimiento{
+
+enum class TipoMovimiento {
     CARGA,
     DESCARGA,
     CONSUMO
 }
+

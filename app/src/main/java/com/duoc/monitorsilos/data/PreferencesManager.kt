@@ -55,6 +55,7 @@ class PreferencesManager(context: Context) {
                 put("cantidadKg", mov.cantidadKg)
                 put("fecha", mov.fecha)
                 put("operario", mov.operario)
+                put("fotoUri", mov.fotoUri ?: "")
             }
             jsonArray.put(obj)
         }
@@ -68,6 +69,7 @@ class PreferencesManager(context: Context) {
             val list = mutableListOf<Movimiento>()
             for (i in 0 until jsonArray.length()) {
                 val obj = jsonArray.getJSONObject(i)
+                val fotoUriStr = obj.optString("fotoUri", "").ifEmpty { null }
                 list.add(
                     Movimiento(
                         id = obj.getInt("id"),
@@ -75,7 +77,8 @@ class PreferencesManager(context: Context) {
                         tipo = TipoMovimiento.valueOf(obj.getString("tipo")),
                         cantidadKg = obj.getDouble("cantidadKg"),
                         fecha = obj.getString("fecha"),
-                        operario = obj.getString("operario")
+                        operario = obj.getString("operario"),
+                        fotoUri = fotoUriStr
                     )
                 )
             }
