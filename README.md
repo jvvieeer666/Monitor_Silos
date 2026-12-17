@@ -19,9 +19,7 @@ Aplicación móvil Android (Kotlin + Jetpack Compose) para monitorear y gestiona
 ---
 
 ## 3. Funcionalidades
-- **Autenticación contra el microservicio** (`POST /api/auth/login`, contraseñas con BCrypt), **registro**, **recuperación de contraseña** por pregunta secreta y **edición de perfil**.
-- **4 roles** con privilegios distintos: Operario, Supervisor, Jefatura y Administrador (gestiona usuarios y roles).
-- **Sesión persistente** (SharedPreferences): al abrir la app se entra directo a la pantalla del rol.
+- **Login por roles** (Operario, Supervisor, Jefatura) con sesión persistente.
 - **Operario:** registra cargas / consumos de alimento → `POST` al microservicio (el servidor descuenta o suma el nivel del silo y genera alertas automáticas si queda en nivel crítico).
 - **Supervisor:** ve alertas, coordina reposición (`PATCH`) y elimina alertas (`DELETE`).
 - **Jefatura:** resumen general, historial de movimientos con **editar** (`PUT`) y **eliminar** (`DELETE`).
@@ -56,18 +54,6 @@ Aplicación móvil Android (Kotlin + Jetpack Compose) para monitorear y gestiona
 | PUT | `/api/silos/{id}` | Actualiza un silo |
 | PATCH | `/api/silos/{id}/nivel?delta=` | Suma/resta kilos al nivel (lo usa `movimientos-service`) |
 | DELETE | `/api/silos/{id}` | Elimina un silo |
-
-### 4.1b Autenticación y usuarios (`silos-service`)
-| Método | Endpoint | Descripción |
-|---|---|---|
-| POST | `/api/auth/login` | Inicia sesión (nombre + contraseña) |
-| POST | `/api/auth/registro` | Registra un usuario (rol Operario) |
-| GET | `/api/auth/pregunta?nombre=` | Pregunta secreta del usuario |
-| POST | `/api/auth/recuperar` | Cambia la contraseña con la respuesta secreta |
-| GET | `/api/usuarios` | Lista usuarios (panel Administrador) |
-| PUT | `/api/usuarios/{id}` | Modifica perfil (nombre / contraseña) |
-| PATCH | `/api/usuarios/{id}/rol?rol=` | Cambia el rol |
-| DELETE | `/api/usuarios/{id}` | Elimina un usuario |
 
 ### 4.2 Microservicio `movimientos-service` — `http://localhost:9097`
 | Método | Endpoint | Descripción |
@@ -113,7 +99,7 @@ Consola de BD: `http://localhost:9098/h2-console` y `http://localhost:9097/h2-co
 
 ### B) Ejecutar la app
 1. Abrir `Monitor_Silos` en Android Studio y esperar el *Gradle Sync*.
-2. En `data/remote/ApiConfig.kt` las URLs usan `10.0.2.2` (el localhost del PC visto desde el **emulador**). En un **celular físico** reemplazar por la IP del PC (ej: `192.168.1.50`).
+2. En `data/remote/ApiConfig.kt` las URLs usan `10.195.8.124` (funciona en el **emulador**). En un **celular físico** reemplazar por la IP del PC (ej: `192.168.1.50`).
 3. Presionar **Run ▶**.
 
 ### C) Ejecutar pruebas unitarias
@@ -132,21 +118,16 @@ Cobertura: en Android Studio, clic derecho sobre `app/src/test` → **Run Tests 
 ### Credenciales de prueba
 | Usuario | Rol |
 |---|---|
-Clave de todos: `silos123` (respuesta secreta: `Talca`)
-
-| Usuario | Rol |
-|---|---|
-| Juan Pérez | Operario |
+| Juan Pérez / María González | Operario |
 | Carlos Silva | Supervisor |
 | Ana Morales | Jefatura |
-| Admin | Administrador |
 
 ---
 
 ## 6. APK firmado y llave (.jks)
 - Keystore: [`monitor-silos.jks`](monitor-silos.jks) — alias `monitorsilos`.
 - Configuración de firma: `signingConfigs` en [`app/build.gradle.kts`](app/build.gradle.kts).
-- APK firmado: [`app/release/app-release.apk`](app/release/app-release.apk)
+- APK firmado: [`/apk/app-release.apk`](apk/app-release.apk)
 
 **Capturas:**
 
